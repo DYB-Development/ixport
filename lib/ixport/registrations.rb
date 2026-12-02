@@ -16,6 +16,7 @@ module Ixport
 
   class MissingImporter < StandardError; end
   class MissingExporter < StandardError; end
+  class UnknownSource < StandardError; end
 
   def self.register_import(key, title:, importer:, allow: nil, refuse_whole_file: false)
     registrations[key.to_sym] = Registration.new(key: key.to_sym, title: title, importer: importer.to_s, allow: allow, refuse_whole_file: refuse_whole_file)

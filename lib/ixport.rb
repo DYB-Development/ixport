@@ -9,6 +9,8 @@ require "ixport/engine"
 
 module Ixport
   def self.open_import(source, person:, account:)
+    raise UnknownSource, "Ixport has no source registered as #{source}." unless sources.key?(source.to_sym)
+
     Import.create!(source: source.to_s, person: person, account: account, status: "running")
   end
 end

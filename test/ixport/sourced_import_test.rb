@@ -22,4 +22,10 @@ class Ixport::SourcedImportTest < ActiveSupport::TestCase
   test "an import opened from a source is running from the moment it opens" do
     assert Ixport.open_import(:github_move, person: @person, account: @account).running?
   end
+
+  test "opening an import from a source that is not registered raises an error naming the source" do
+    error = assert_raises(Ixport::UnknownSource) { Ixport.open_import(:census, person: @person, account: @account) }
+
+    assert_includes error.message, "census"
+  end
 end
