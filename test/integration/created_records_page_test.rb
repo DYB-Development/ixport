@@ -39,4 +39,14 @@ class CreatedRecordsPageTest < ActionDispatch::IntegrationTest
     link = group.at_css("[data-created-record] a")
     assert_equal [ "Item", "SKU A1", "/products/#{product.id}" ], [ group.at_css("[data-created-label]").text.strip, link.text.strip, link["href"] ]
   end
+
+  test "a record of a class the host registered nothing for is listed by its class name and id, unlinked" do
+    account = Account.create!(name: "South")
+    @import.record_created(account)
+
+    get "/data_imports/imports/#{@import.id}"
+
+    record = css_select("[data-created-record]").first
+    assert_equal [ "Account #{account.id}", nil ], [ record.text.strip, record.at_css("a") ]
+  end
 end
