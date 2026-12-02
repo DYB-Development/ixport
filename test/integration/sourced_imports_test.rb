@@ -45,4 +45,13 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "/data_imports/imports/#{import.id}" ], css_select("[data-past-import] a[data-step-link]").map { |link| link["href"] }
   end
+
+  test "a finished sourced import's result page shows its counts and no rows-in-file count" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    import.update!(status: "finished", added_count: 3)
+
+    get "/data_imports/imports/#{import.id}"
+
+    assert_equal [ "added", "updated" ], css_select("[data-result-count]").map { |count| count["data-result-count"] }
+  end
 end
