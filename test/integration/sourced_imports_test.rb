@@ -26,4 +26,15 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "GitHub move", "Products" ], css_select("[data-past-import] [data-import-title]").map { |title| title.text.strip }
   end
+
+  test "a sourced import's entry shows the source's title, its status and when it started, and no file name" do
+    Ixport.open_import(:github_move, person: @person, account: @account).update_columns(created_at: Time.zone.local(2026, 3, 4, 9))
+
+    get "/data_imports"
+
+    entry = css_select("[data-past-import]").first
+    fields = %w[import-title file-name status made-on].filter_map { |field| [ field, entry.at_css("[data-#{field}]").text.strip ] if entry.at_css("[data-#{field}]") }.to_h
+
+    assert_equal({ "import-title" => "GitHub move", "status" => "Running", "made-on" => "Mar 4, 2026" }, fields)
+  end
 end
