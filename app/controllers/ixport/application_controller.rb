@@ -20,6 +20,11 @@ module Ixport
       head :not_found unless registration && allowed?(registration, @import.target)
     end
 
+    def find_csv_import
+      find_import
+      head :not_found if @import&.source && !performed?
+    end
+
     def ixport_person
       send(Ixport.configuration.current_person_method)
     end

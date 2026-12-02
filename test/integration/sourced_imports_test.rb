@@ -54,4 +54,16 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "added", "updated" ], css_select("[data-result-count]").map { |count| count["data-result-count"] }
   end
+
+  test "a sourced import offers no mapping, preview or run" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+
+    get "/data_imports/imports/#{import.id}/mapping"
+    mapping = response.status
+    get "/data_imports/imports/#{import.id}/preview"
+    preview = response.status
+    post "/data_imports/imports/#{import.id}/run"
+
+    assert_equal [ 404, 404, 404 ], [ mapping, preview, response.status ]
+  end
 end

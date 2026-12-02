@@ -2,7 +2,7 @@
 
 module Ixport
   class MappingsController < ApplicationController
-    before_action :find_import
+    before_action :find_csv_import
 
     def show
       @fields = @import.importer_class.fields
