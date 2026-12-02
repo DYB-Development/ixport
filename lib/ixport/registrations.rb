@@ -13,6 +13,7 @@ module Ixport
   Registration = Struct.new(:key, :title, :importer, :allow, :refuse_whole_file, keyword_init: true) { include AccessRule }
   ExportRegistration = Struct.new(:key, :title, :exporter, :chosen, :allow, keyword_init: true) { include AccessRule }
   SourceRegistration = Struct.new(:key, :title, :allow, keyword_init: true) { include AccessRule }
+  KindRegistration = Struct.new(:label, :name, :path, keyword_init: true)
 
   class MissingImporter < StandardError; end
   class MissingExporter < StandardError; end
@@ -67,9 +68,22 @@ module Ixport
     @sources ||= {}
   end
 
+  def self.register_kind(record_class, label:, name:, path:)
+    kinds[record_class.to_s] = KindRegistration.new(label: label, name: name, path: path)
+  end
+
+  def self.kind_for(record_type)
+    kinds[record_type.to_s]
+  end
+
+  def self.kinds
+    @kinds ||= {}
+  end
+
   def self.reset_registrations!
     @registrations = {}
     @export_registrations = {}
     @sources = {}
+    @kinds = {}
   end
 end

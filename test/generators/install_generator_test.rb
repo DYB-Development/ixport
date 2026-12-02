@@ -74,6 +74,10 @@ class Ixport::Generators::InstallGeneratorTest < ActiveSupport::TestCase
     assert_includes File.read(Dir.glob("#{destination}/db/migrate/*_add_source_to_ixport_imports.rb").first.to_s), "add_column :ixport_imports, :source, :string"
   end
 
+  test "copies a migration for the records an import created" do
+    assert_includes File.read(Dir.glob("#{destination}/db/migrate/*_create_ixport_created_records.rb").first.to_s), "create_table :ixport_created_records"
+  end
+
   private
 
   def refusals_migration

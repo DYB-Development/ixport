@@ -1,0 +1,10 @@
+class CreateIxportCreatedRecords < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :ixport_created_records do |t|
+      t.references :import, null: false, foreign_key: { to_table: :ixport_imports }
+      t.references :record, polymorphic: true, null: false, index: false
+      t.timestamps
+    end
+    add_index :ixport_created_records, %i[import_id record_type record_id], unique: true, name: "index_ixport_created_records_on_import_and_record"
+  end
+end

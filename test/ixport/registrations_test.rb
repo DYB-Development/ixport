@@ -94,4 +94,12 @@ class Ixport::RegistrationsTest < ActiveSupport::TestCase
 
     assert_equal [ "GitHub move", true, false ], [ source.title, source.allows?("admin", "North"), source.allows?("rep", "North") ]
   end
+
+  test "a host registers a kind for a record class by its label, the record's name and the page it opens at" do
+    Ixport.register_kind("Product", label: "Product", name: ->(product) { product.sku }, path: ->(product) { "/products/#{product.id}" })
+
+    kind = Ixport.kind_for("Product")
+
+    assert_equal [ "Product", "A1", "/products/7" ], [ kind.label, kind.name.call(Product.new(id: 7, sku: "A1")), kind.path.call(Product.new(id: 7, sku: "A1")) ]
+  end
 end
