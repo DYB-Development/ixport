@@ -15,7 +15,7 @@ module Ixport
 
     STALLED_AFTER = 1.hour
 
-    validate :incoming_file_is_usable, on: :create
+    validate :incoming_file_is_usable, on: :create, unless: :source
 
     attr_reader :run_error
 

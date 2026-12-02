@@ -1,0 +1,21 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class Ixport::SourcedImportTest < ActiveSupport::TestCase
+  def setup
+    @person = User.create!(name: "Rep")
+    @account = Account.create!(name: "North")
+    Ixport.register_source(:github_move, title: "GitHub move")
+  end
+
+  def teardown
+    Ixport.reset_registrations!
+  end
+
+  test "a host opens an import from a registered source for a person and an account with no file" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+
+    assert_equal [ true, "github_move", @person, @account ], [ import.persisted?, import.source, import.person, import.account ]
+  end
+end
