@@ -42,7 +42,7 @@ module Ixport
     end
 
     def step
-      return :result if finished?
+      return :result if finished? || source
 
       mapping.present? ? :preview : :mapping
     end

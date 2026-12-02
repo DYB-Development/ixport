@@ -37,4 +37,12 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     assert_equal({ "import-title" => "GitHub move", "status" => "Running", "made-on" => "Mar 4, 2026" }, fields)
   end
+
+  test "a sourced import's entry opens its result page" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+
+    get "/data_imports"
+
+    assert_equal [ "/data_imports/imports/#{import.id}" ], css_select("[data-past-import] a[data-step-link]").map { |link| link["href"] }
+  end
 end
