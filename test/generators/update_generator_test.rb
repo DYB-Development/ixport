@@ -49,6 +49,12 @@ class Ixport::Generators::UpdateGeneratorTest < ActiveSupport::TestCase
     assert_equal 1, migrations_named("add_source_to_ixport_imports").size
   end
 
+  test "adds the records an import created to an app that installed earlier" do
+    update
+
+    assert_equal 1, migrations_named("create_ixport_created_records").size
+  end
+
   private
 
   def update
