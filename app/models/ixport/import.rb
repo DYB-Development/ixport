@@ -15,7 +15,7 @@ module Ixport
 
     STALLED_AFTER = 1.hour
 
-    validate :incoming_file_is_usable, on: :create
+    validate :incoming_file_is_usable, on: :create, unless: :source
 
     attr_reader :run_error
 
@@ -42,12 +42,14 @@ module Ixport
     end
 
     def step
-      return :result if finished?
+      return :result if finished? || source
 
       mapping.present? ? :preview : :mapping
     end
 
     def title
+      return Ixport.source(source).title if source
+
       Ixport.registration(key).title
     end
 

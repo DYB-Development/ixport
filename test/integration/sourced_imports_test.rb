@@ -1,0 +1,87 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class SourcedImportsTest < ActionDispatch::IntegrationTest
+  def setup
+    @person = User.create!(name: "Rep")
+    @account = Account.create!(name: "North")
+    ApplicationController.signed_in_user = @person
+    ApplicationController.signed_in_account = @account
+    Ixport.register_import(:products, title: "Products", importer: "ProductImporter")
+    Ixport.register_source(:github_move, title: "GitHub move")
+  end
+
+  def teardown
+    ApplicationController.signed_in_user = nil
+    ApplicationController.signed_in_account = nil
+    Ixport.reset_registrations!
+  end
+
+  test "the imports page lists a person's sourced imports among their CSV imports, newest first" do
+    Ixport::Import.create!(key: "products", person: @person, account: @account, file: { io: StringIO.new("SKU\nA1\n"), filename: "march.csv" }, created_at: 2.hours.ago)
+    Ixport.open_import(:github_move, person: @person, account: @account)
+
+    get "/data_imports"
+
+    assert_equal [ "GitHub move", "Products" ], css_select("[data-past-import] [data-import-title]").map { |title| title.text.strip }
+  end
+
+  test "a sourced import's entry shows the source's title, its status and when it started, and no file name" do
+    Ixport.open_import(:github_move, person: @person, account: @account).update_columns(created_at: Time.zone.local(2026, 3, 4, 9))
+
+    get "/data_imports"
+
+    entry = css_select("[data-past-import]").first
+    fields = %w[import-title file-name status made-on].filter_map { |field| [ field, entry.at_css("[data-#{field}]").text.strip ] if entry.at_css("[data-#{field}]") }.to_h
+
+    assert_equal({ "import-title" => "GitHub move", "status" => "Running", "made-on" => "Mar 4, 2026" }, fields)
+  end
+
+  test "a sourced import's entry opens its result page" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+
+    get "/data_imports"
+
+    assert_equal [ "/data_imports/imports/#{import.id}" ], css_select("[data-past-import] a[data-step-link]").map { |link| link["href"] }
+  end
+
+  test "a finished sourced import's result page shows its counts and no rows-in-file count" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    import.update!(status: "finished", added_count: 3)
+
+    get "/data_imports/imports/#{import.id}"
+
+    assert_equal [ "added", "updated" ], css_select("[data-result-count]").map { |count| count["data-result-count"] }
+  end
+
+  test "a sourced import offers no mapping, preview or run" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+
+    get "/data_imports/imports/#{import.id}/mapping"
+    mapping = response.status
+    get "/data_imports/imports/#{import.id}/preview"
+    preview = response.status
+    post "/data_imports/imports/#{import.id}/run"
+
+    assert_equal [ 404, 404, 404 ], [ mapping, preview, response.status ]
+  end
+
+  test "a person whom a source's rule refuses does not see its imports listed" do
+    Ixport.register_source(:github_move, title: "GitHub move", allow: ->(person, _account) { person.name == "Admin" })
+    Ixport.open_import(:github_move, person: @person, account: @account)
+
+    get "/data_imports"
+
+    assert_empty css_select("[data-past-import]")
+  end
+
+  test "a person whom a source's rule refuses is answered not found on its import's page" do
+    Ixport.register_source(:github_move, title: "GitHub move", allow: ->(person, _account) { person.name == "Admin" })
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+
+    get "/data_imports/imports/#{import.id}"
+
+    assert_response :not_found
+  end
+end

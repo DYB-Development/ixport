@@ -2,7 +2,7 @@
 
 module Ixport
   class RunsController < ApplicationController
-    before_action :find_import
+    before_action :find_csv_import
 
     def create
       runner = Ixport.background_runner

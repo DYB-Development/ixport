@@ -12,7 +12,9 @@
       <% @imports.each do |import| %>
         <div data-past-import>
           <%= link_to import_step_path(import), data: { step_link: true } do %><span data-import-title><%= import.title %></span><% end %>
-          <span data-file-name><%= import.file.filename.to_s %></span>
+          <% if import.file.attached? %>
+            <span data-file-name><%= import.file.filename.to_s %></span>
+          <% end %>
           <span data-status><%= import.status.capitalize %></span>
           <span data-made-on><%= import.created_at.strftime("%b %-d, %Y") %></span>
           <% if import.finished? %>

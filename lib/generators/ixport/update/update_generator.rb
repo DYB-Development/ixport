@@ -27,6 +27,10 @@ module Ixport
       def copy_target_migration
         migration_template "add_target_to_ixport_imports.rb.erb", "db/migrate/add_target_to_ixport_imports.rb"
       end
+
+      def copy_source_migration
+        migration_template "add_source_to_ixport_imports.rb.erb", "db/migrate/add_source_to_ixport_imports.rb"
+      end
     end
   end
 end

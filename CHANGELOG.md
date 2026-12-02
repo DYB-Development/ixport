@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- A host registers a source with `Ixport.register_source`, giving it a key, a title and an optional `allow:` rule.
+- A host opens an import from a registered source with `Ixport.open_import`, for a person and an account and with no uploaded file, and the import is running from the moment it opens.
+- Opening an import from a source that is not registered raises `Ixport::UnknownSource` naming the source.
+- The imports page lists a person's sourced imports among their CSV imports with the source's title, and each opens at its result page.
+- Run `bin/rails generate ixport:update` for the migration that lets an import name its source.
+
 ## [0.5.0] - 2026-11-04
 
 ### Changed

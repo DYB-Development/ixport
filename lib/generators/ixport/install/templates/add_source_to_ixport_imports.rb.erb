@@ -1,0 +1,6 @@
+class AddSourceToIxportImports < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    add_column :ixport_imports, :source, :string
+    change_column_null :ixport_imports, :key, true
+  end
+end

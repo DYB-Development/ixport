@@ -70,6 +70,10 @@ class Ixport::Generators::InstallGeneratorTest < ActiveSupport::TestCase
     assert_includes File.read(Dir.glob("#{destination}/db/migrate/*_add_target_to_ixport_imports.rb").first.to_s), "add_reference :ixport_imports, :target, polymorphic: true, null: true"
   end
 
+  test "copies a migration that lets an import name the source it came from in place of a file" do
+    assert_includes File.read(Dir.glob("#{destination}/db/migrate/*_add_source_to_ixport_imports.rb").first.to_s), "add_column :ixport_imports, :source, :string"
+  end
+
   private
 
   def refusals_migration

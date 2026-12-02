@@ -2,7 +2,7 @@
 
 module Ixport
   class PreviewsController < ApplicationController
-    before_action :find_import
+    before_action :find_csv_import
 
     def show
       return redirect_to import_path(@import) unless @import.status == "pending"

@@ -16,8 +16,13 @@ module Ixport
 
     def find_import
       @import = Import.find_by(id: params[:import_id] || params[:id], person: ixport_person, account: ixport_account)
-      registration = @import && Ixport.registrations[@import.key.to_sym]
+      registration = @import && (@import.source ? Ixport.sources[@import.source.to_sym] : Ixport.registrations[@import.key.to_sym])
       head :not_found unless registration && allowed?(registration, @import.target)
+    end
+
+    def find_csv_import
+      find_import
+      head :not_found if @import&.source && !performed?
     end
 
     def ixport_person

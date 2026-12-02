@@ -208,6 +208,25 @@ A link or upload naming a record the rule refuses answers not found, and so does
 
 A person the rule refuses does not see that import or export listed, nor their past imports of it, and every one of its pages and downloads answers not found. A registration with no rule is open to every signed-in person.
 
+## Imports from a source
+
+Data an app brings in from somewhere other than an uploaded CSV file, such as another service's API, can still be recorded as an import. Register the source once:
+
+```ruby
+Ixport.register_source :github_move, title: "GitHub move",
+  allow: ->(person, _account) { person.staff? }
+```
+
+Then open an import from it for a person and an account:
+
+```ruby
+import = Ixport.open_import(:github_move, person: current_user, account: current_account)
+```
+
+The import has no file, and it is running from the moment it opens. Opening an import from a source that is not registered raises `Ixport::UnknownSource`. The imports page lists sourced imports among the person's CSV imports, under the source's title, and each opens at its result page, which offers no mapping, preview or run. The `allow:` rule works as it does for an import registration.
+
+Run `bin/rails generate ixport:update` on an app that installed an earlier ixport, for the migration that adds an import's source.
+
 ## Claude Code agents
 
 ixport ships its own Claude Code agents through [the_local](https://github.com/DYB-Development/the_local). An app that lists ixport in its Gemfile and runs `bundle exec the_local install` gets them in `.claude/agents/`.
