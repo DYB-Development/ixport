@@ -16,6 +16,9 @@ install:
 
 develop:
   - Ixport.register_import
+  - Ixport.register_source
+  - Ixport.open_import
+  - Ixport::UnknownSource
   - Ixport::Importer
   - field
   - match_on
