@@ -66,4 +66,22 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     assert_equal [ 404, 404, 404 ], [ mapping, preview, response.status ]
   end
+
+  test "a person whom a source's rule refuses does not see its imports listed" do
+    Ixport.register_source(:github_move, title: "GitHub move", allow: ->(person, _account) { person.name == "Admin" })
+    Ixport.open_import(:github_move, person: @person, account: @account)
+
+    get "/data_imports"
+
+    assert_empty css_select("[data-past-import]")
+  end
+
+  test "a person whom a source's rule refuses is answered not found on its import's page" do
+    Ixport.register_source(:github_move, title: "GitHub move", allow: ->(person, _account) { person.name == "Admin" })
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+
+    get "/data_imports/imports/#{import.id}"
+
+    assert_response :not_found
+  end
 end
