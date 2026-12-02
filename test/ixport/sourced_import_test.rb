@@ -18,4 +18,8 @@ class Ixport::SourcedImportTest < ActiveSupport::TestCase
 
     assert_equal [ true, "github_move", @person, @account ], [ import.persisted?, import.source, import.person, import.account ]
   end
+
+  test "an import opened from a source is running from the moment it opens" do
+    assert Ixport.open_import(:github_move, person: @person, account: @account).running?
+  end
 end

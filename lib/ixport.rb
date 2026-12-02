@@ -9,6 +9,6 @@ require "ixport/engine"
 
 module Ixport
   def self.open_import(source, person:, account:)
-    Import.create!(source: source.to_s, person: person, account: account)
+    Import.create!(source: source.to_s, person: person, account: account, status: "running")
   end
 end
