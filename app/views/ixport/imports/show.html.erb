@@ -43,11 +43,17 @@
   <% end %>
 <% @import.created_records_by_kind.each do |kind, created| %>
     <%= tag.div(data: { created_kind: kind }) do %>
-      <%= ui_section(title: kind) do |section| %>
+      <%= ui_section(title: tag.span(created.first.kind_label, data: { created_label: true })) do |section| %>
         <% section.with_aside { tag.span(created.size, data: { created_count: true }) } %>
         <ul>
           <% created.each do |created_record| %>
-            <%= tag.li("#{created_record.record_type} #{created_record.record_id}", data: { created_record: true }) %>
+            <%= tag.li(data: { created_record: true }) do %>
+              <% if created_record.path %>
+                <%= link_to created_record.name, created_record.path %>
+              <% else %>
+                <%= created_record.name %>
+              <% end %>
+            <% end %>
           <% end %>
         </ul>
       <% end %>

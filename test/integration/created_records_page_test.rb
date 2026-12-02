@@ -27,4 +27,16 @@ class CreatedRecordsPageTest < ActionDispatch::IntegrationTest
     groups = css_select("[data-created-kind]").map { |group| [ group["data-created-kind"], group.at_css("[data-created-count]").text.strip, group.css("[data-created-record]").size ] }
     assert_equal [ [ "Account", "1", 1 ], [ "Product", "2", 2 ] ], groups
   end
+
+  test "each listed record shows its kind's label and the name the host registered, linked to the page the host gave" do
+    Ixport.register_kind(Product, label: "Item", name: ->(product) { "SKU #{product.sku}" }, path: ->(product) { "/products/#{product.id}" })
+    product = Product.create!(sku: "A1", price_cents: 100)
+    @import.record_created(product)
+
+    get "/data_imports/imports/#{@import.id}"
+
+    group = css_select("[data-created-kind]").first
+    link = group.at_css("[data-created-record] a")
+    assert_equal [ "Item", "SKU A1", "/products/#{product.id}" ], [ group.at_css("[data-created-label]").text.strip, link.text.strip, link["href"] ]
+  end
 end
