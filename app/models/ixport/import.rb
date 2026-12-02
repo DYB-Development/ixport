@@ -48,6 +48,8 @@ module Ixport
     end
 
     def title
+      return Ixport.source(source).title if source
+
       Ixport.registration(key).title
     end
 
