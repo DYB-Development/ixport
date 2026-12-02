@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.6.0] - 2026-12-02
 
 ### Added
 - A host registers a source with `Ixport.register_source`, giving it a key, a title and an optional `allow:` rule.
