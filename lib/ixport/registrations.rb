@@ -12,6 +12,7 @@ module Ixport
 
   Registration = Struct.new(:key, :title, :importer, :allow, :refuse_whole_file, keyword_init: true) { include AccessRule }
   ExportRegistration = Struct.new(:key, :title, :exporter, :chosen, :allow, keyword_init: true) { include AccessRule }
+  SourceRegistration = Struct.new(:key, :title, :allow, keyword_init: true) { include AccessRule }
 
   class MissingImporter < StandardError; end
   class MissingExporter < StandardError; end
@@ -53,8 +54,21 @@ module Ixport
     @export_registrations ||= {}
   end
 
+  def self.register_source(key, title:, allow: nil)
+    sources[key.to_sym] = SourceRegistration.new(key: key.to_sym, title: title, allow: allow)
+  end
+
+  def self.source(key)
+    sources.fetch(key.to_sym)
+  end
+
+  def self.sources
+    @sources ||= {}
+  end
+
   def self.reset_registrations!
     @registrations = {}
     @export_registrations = {}
+    @sources = {}
   end
 end

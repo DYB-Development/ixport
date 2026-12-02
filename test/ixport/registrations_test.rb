@@ -85,4 +85,13 @@ class Ixport::RegistrationsTest < ActiveSupport::TestCase
 
     assert_equal [ true, false ], [ registration.allows?("rep", "North", "North quiz"), registration.allows?("rep", "North", "South quiz") ]
   end
+
+  test "a host registers a source by its key, its title and an access rule" do
+    rule = ->(person, _account) { person == "admin" }
+    Ixport.register_source(:github_move, title: "GitHub move", allow: rule)
+
+    source = Ixport.source(:github_move)
+
+    assert_equal [ "GitHub move", true, false ], [ source.title, source.allows?("admin", "North"), source.allows?("rep", "North") ]
+  end
 end
