@@ -12,11 +12,14 @@ module Ixport
     end
 
     def name
-      kind ? kind.name.call(record) : "#{record_type} #{record_id}"
+      return "#{record_type} #{record_id} (deleted)" unless record
+      return "#{record_type} #{record_id}" unless kind
+
+      kind.name.call(record)
     end
 
     def path
-      kind&.path&.call(record)
+      kind.path.call(record) if kind && record
     end
 
     private

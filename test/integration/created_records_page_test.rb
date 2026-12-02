@@ -49,4 +49,16 @@ class CreatedRecordsPageTest < ActionDispatch::IntegrationTest
     record = css_select("[data-created-record]").first
     assert_equal [ "Account #{account.id}", nil ], [ record.text.strip, record.at_css("a") ]
   end
+
+  test "a record deleted since it was recorded is listed as deleted and the page still opens" do
+    Ixport.register_kind(Product, label: "Item", name: ->(product) { "SKU #{product.sku}" }, path: ->(product) { "/products/#{product.id}" })
+    product = Product.create!(sku: "A1", price_cents: 100)
+    @import.record_created(product)
+    product.destroy!
+
+    get "/data_imports/imports/#{@import.id}"
+
+    record = css_select("[data-created-record]").first
+    assert_equal [ 200, "Product #{product.id} (deleted)", nil ], [ response.status, record.text.strip, record.at_css("a") ]
+  end
 end
