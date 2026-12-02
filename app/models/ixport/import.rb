@@ -12,6 +12,7 @@ module Ixport
 
     has_one_attached :file
     has_many :refusals, -> { order(:row_number) }, class_name: "Ixport::ImportRefusal", dependent: :destroy
+    has_many :created_records, class_name: "Ixport::CreatedRecord", dependent: :destroy
 
     STALLED_AFTER = 1.hour
 
@@ -23,6 +24,10 @@ module Ixport
       with_lock do
         walk_and_save(reporter, report_failure) if status.in?(%w[pending running])
       end
+    end
+
+    def record_created(record)
+      created_records.create!(record: record)
     end
 
     def finished?

@@ -1,0 +1,24 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class Ixport::CreatedRecordsTest < ActiveSupport::TestCase
+  def setup
+    @person = User.create!(name: "Rep")
+    @account = Account.create!(name: "North")
+    Ixport.register_source(:github_move, title: "GitHub move")
+    @import = Ixport.open_import(:github_move, person: @person, account: @account)
+  end
+
+  def teardown
+    Ixport.reset_registrations!
+  end
+
+  test "a host records a record it created against an open import" do
+    product = Product.create!(sku: "A1", price_cents: 100)
+
+    @import.record_created(product)
+
+    assert_equal [ product ], @import.created_records.map(&:record)
+  end
+end
