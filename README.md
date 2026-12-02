@@ -227,6 +227,28 @@ The import has no file, and it is running from the moment it opens. Opening an i
 
 Run `bin/rails generate ixport:update` on an app that installed an earlier ixport, for the migration that adds an import's source.
 
+## Records an import created
+
+A host records each record it created against an open import:
+
+```ruby
+import.record_created(plan)
+```
+
+Recording the same record against the same import twice keeps it once. The import's result page lists every record recorded against it, grouped by kind, with a count for each kind.
+
+Register a kind for each record class to say how its records are shown:
+
+```ruby
+Ixport.register_kind Plan, label: "Plan",
+  name: ->(plan) { plan.title },
+  path: ->(plan) { Rails.application.routes.url_helpers.plan_path(plan) }
+```
+
+Each listed record shows the kind's label and the record's name, linked to its page. A record of a class with no kind registered is listed by its class name and id, unlinked. A record deleted since it was recorded is listed by its class name and id, marked deleted.
+
+Run `bin/rails generate ixport:update` on an app that installed an earlier ixport, for the migration that adds the records an import created.
+
 ## Claude Code agents
 
 ixport ships its own Claude Code agents through [the_local](https://github.com/DYB-Development/the_local). An app that lists ixport in its Gemfile and runs `bundle exec the_local install` gets them in `.claude/agents/`.

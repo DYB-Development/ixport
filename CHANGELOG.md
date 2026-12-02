@@ -10,6 +10,10 @@ All notable changes to this project will be documented in this file.
 - Opening an import from a source that is not registered raises `Ixport::UnknownSource` naming the source.
 - The imports page lists a person's sourced imports among their CSV imports with the source's title, and each opens at its result page.
 - Run `bin/rails generate ixport:update` for the migration that lets an import name its source.
+- A host records a record it created against an open import with `import.record_created`, and recording the same record twice keeps it once.
+- A host registers a kind for a record class with `Ixport.register_kind`, giving its label, the record's name and its page.
+- An import's result page lists the records recorded against it, grouped by kind with a count for each, and lists a record of a class with no kind, or one since deleted, by its class name and id.
+- Run `bin/rails generate ixport:update` for the migration that adds the records an import created.
 
 ## [0.5.0] - 2026-11-04
 

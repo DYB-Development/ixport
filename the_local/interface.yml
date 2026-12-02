@@ -18,6 +18,8 @@ develop:
   - Ixport.register_import
   - Ixport.register_source
   - Ixport.open_import
+  - Ixport.register_kind
+  - Ixport::Import#record_created
   - Ixport::UnknownSource
   - Ixport::Importer
   - field
@@ -66,6 +68,7 @@ sources:
   - app/helpers/ixport/imports_helper.rb
   - app/models/ixport/application_record.rb
   - app/models/ixport/import.rb
+  - app/models/ixport/created_record.rb
   - app/controllers/ixport/mappings_controller.rb
   - app/views/ixport/imports/new.html.erb
   - app/views/ixport/mappings/show.html.erb
