@@ -27,7 +27,7 @@ module Ixport
     end
 
     def record_created(record)
-      created_records.create!(record: record)
+      created_records.create_or_find_by!(record: record)
     end
 
     def finished?

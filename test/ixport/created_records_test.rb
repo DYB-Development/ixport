@@ -21,4 +21,12 @@ class Ixport::CreatedRecordsTest < ActiveSupport::TestCase
 
     assert_equal [ product ], @import.created_records.map(&:record)
   end
+
+  test "recording the same record against an import twice keeps it once" do
+    product = Product.create!(sku: "A1", price_cents: 100)
+
+    2.times { @import.record_created(product) }
+
+    assert_equal 1, @import.created_records.count
+  end
 end
