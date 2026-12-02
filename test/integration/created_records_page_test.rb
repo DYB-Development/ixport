@@ -1,0 +1,30 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class CreatedRecordsPageTest < ActionDispatch::IntegrationTest
+  def setup
+    @person = User.create!(name: "Rep")
+    @account = Account.create!(name: "North")
+    ApplicationController.signed_in_user = @person
+    ApplicationController.signed_in_account = @account
+    Ixport.register_source(:github_move, title: "GitHub move")
+    @import = Ixport.open_import(:github_move, person: @person, account: @account)
+  end
+
+  def teardown
+    ApplicationController.signed_in_user = nil
+    ApplicationController.signed_in_account = nil
+    Ixport.reset_registrations!
+  end
+
+  test "an import's result page lists the records recorded against it grouped by kind with a count for each kind" do
+    2.times { |n| @import.record_created(Product.create!(sku: "A#{n}", price_cents: 100)) }
+    @import.record_created(Account.create!(name: "South"))
+
+    get "/data_imports/imports/#{@import.id}"
+
+    groups = css_select("[data-created-kind]").map { |group| [ group["data-created-kind"], group.at_css("[data-created-count]").text.strip, group.css("[data-created-record]").size ] }
+    assert_equal [ [ "Account", "1", 1 ], [ "Product", "2", 2 ] ], groups
+  end
+end
