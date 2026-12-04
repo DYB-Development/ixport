@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-04
+
 ### Added
 - A host ends a sourced import as finished with `import.finish!`, or as failed with a reason with `import.fail!`.
 - An ended import's result page shows when it ended, and a failed one shows its reason.
