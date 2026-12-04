@@ -40,6 +40,7 @@ module Ixport
     end
 
     def stop!(reason)
+      refuse_if_ended("it cannot be stopped")
       update!(status: "stopped", stop_reason: reason)
     end
 
