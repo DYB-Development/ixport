@@ -35,6 +35,10 @@ module Ixport
       def copy_created_records_migration
         migration_template "create_ixport_created_records.rb.erb", "db/migrate/create_ixport_created_records.rb"
       end
+
+      def copy_ending_migration
+        migration_template "add_ending_to_ixport_imports.rb.erb", "db/migrate/add_ending_to_ixport_imports.rb"
+      end
     end
   end
 end

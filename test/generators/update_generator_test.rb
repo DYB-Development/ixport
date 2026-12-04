@@ -55,6 +55,12 @@ class Ixport::Generators::UpdateGeneratorTest < ActiveSupport::TestCase
     assert_equal 1, migrations_named("create_ixport_created_records").size
   end
 
+  test "adds when an import ended or stopped and why it stopped to an app that installed earlier" do
+    update
+
+    assert_equal 1, migrations_named("add_ending_to_ixport_imports").size
+  end
+
   private
 
   def update
