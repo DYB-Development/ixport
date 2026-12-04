@@ -78,6 +78,10 @@ class Ixport::Generators::InstallGeneratorTest < ActiveSupport::TestCase
     assert_includes File.read(Dir.glob("#{destination}/db/migrate/*_create_ixport_created_records.rb").first.to_s), "create_table :ixport_created_records"
   end
 
+  test "copies a migration for when an import ended or stopped and why it stopped" do
+    assert_includes File.read(Dir.glob("#{destination}/db/migrate/*_add_ending_to_ixport_imports.rb").first.to_s), "add_column :ixport_imports, :ended_at, :datetime"
+  end
+
   private
 
   def refusals_migration

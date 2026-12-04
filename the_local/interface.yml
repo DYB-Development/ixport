@@ -20,6 +20,10 @@ develop:
   - Ixport.open_import
   - Ixport.register_kind
   - Ixport::Import#record_created
+  - Ixport::Import#finish!
+  - Ixport::Import#fail!
+  - Ixport::Import#stop!
+  - Ixport::ImportEnded
   - Ixport::UnknownSource
   - Ixport::Importer
   - field
@@ -69,6 +73,7 @@ sources:
   - app/models/ixport/application_record.rb
   - app/models/ixport/import.rb
   - app/models/ixport/created_record.rb
+  - lib/generators/ixport/install/templates/add_ending_to_ixport_imports.rb.erb
   - app/controllers/ixport/mappings_controller.rb
   - app/views/ixport/imports/new.html.erb
   - app/views/ixport/mappings/show.html.erb

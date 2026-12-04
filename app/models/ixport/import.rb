@@ -27,7 +27,21 @@ module Ixport
     end
 
     def record_created(record)
-      created_records.create_or_find_by!(record: record)
+      refuse_if_ended("no more records can be recorded against it")
+      created_records.create_or_find_by!(record: record).tap { mark_recorded }
+    end
+
+    def finish!
+      end_as(status: "finished")
+    end
+
+    def fail!(reason)
+      end_as(status: "failed", error_message: reason)
+    end
+
+    def stop!(reason)
+      refuse_if_ended("it cannot be stopped")
+      update!(status: "stopped", stop_reason: reason, stopped_at: Time.current)
     end
 
     def created_records_by_kind
@@ -36,6 +50,14 @@ module Ixport
 
     def finished?
       status == "finished"
+    end
+
+    def ended?
+      finished? || failed?
+    end
+
+    def stopped?
+      status == "stopped"
     end
 
     def running?
@@ -95,6 +117,19 @@ module Ixport
     end
 
     private
+
+    def mark_recorded
+      stopped? ? update!(status: "running") : touch
+    end
+
+    def end_as(**outcome)
+      refuse_if_ended("it cannot be ended again")
+      update!(**outcome, ended_at: Time.current)
+    end
+
+    def refuse_if_ended(consequence)
+      raise ImportEnded, "This import has ended, so #{consequence}." if ended?
+    end
 
     def walk_and_save(reporter, report_failure)
       counts = { add: 0, update: 0 }

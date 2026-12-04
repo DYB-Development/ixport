@@ -8,6 +8,8 @@ require "ixport/background_runner"
 require "ixport/engine"
 
 module Ixport
+  class ImportEnded < StandardError; end
+
   def self.open_import(source, person:, account:)
     raise UnknownSource, "Ixport has no source registered as #{source}." unless sources.key?(source.to_sym)
 
