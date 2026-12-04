@@ -28,7 +28,7 @@ module Ixport
 
     def record_created(record)
       refuse_if_ended("no more records can be recorded against it")
-      created_records.create_or_find_by!(record: record)
+      created_records.create_or_find_by!(record: record).tap { touch }
     end
 
     def finish!

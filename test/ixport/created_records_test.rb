@@ -35,4 +35,12 @@ class Ixport::CreatedRecordsTest < ActiveSupport::TestCase
 
     assert_raises(Ixport::ImportEnded) { @import.record_created(Product.create!(sku: "A1", price_cents: 100)) }
   end
+
+  test "a sourced import opened over an hour ago with a record recorded since is not stalled" do
+    @import.update_columns(created_at: 2.hours.ago, updated_at: 2.hours.ago)
+
+    @import.record_created(Product.create!(sku: "A1", price_cents: 100))
+
+    assert_not @import.reload.stalled?
+  end
 end
