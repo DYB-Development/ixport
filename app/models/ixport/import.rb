@@ -56,6 +56,10 @@ module Ixport
       finished? || failed?
     end
 
+    def stopped?
+      status == "stopped"
+    end
+
     def running?
       status == "running"
     end

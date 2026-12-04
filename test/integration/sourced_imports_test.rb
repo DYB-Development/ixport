@@ -102,4 +102,13 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "Failed", "GitHub refused the token" ], [ css_select("[data-import-status]").text.strip, css_select("[data-import-error]").text.strip ]
   end
+
+  test "a stopped sourced import's page says it stopped partway and needs to be finished" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    import.stop!("GitHub's rate limit was reached")
+
+    get "/data_imports/imports/#{import.id}"
+
+    assert_equal "This import stopped partway and needs to be finished.", css_select("[data-import-stopped]").text.strip
+  end
 end

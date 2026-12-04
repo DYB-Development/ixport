@@ -2,6 +2,8 @@
                 "Import stalled"
               elsif @import.running?
                 "Import running"
+              elsif @import.stopped?
+                "Import stopped"
               elsif @import.failed?
                 "Import failed"
               else
@@ -15,6 +17,8 @@
     <p>Rows saved before it stopped stay saved.</p>
   <% elsif @import.running? %>
     <%= ui_alert(type: :info, message: tag.span("This import is running.", data: { import_running: true })) %>
+  <% elsif @import.stopped? %>
+    <%= ui_alert(type: :warning, message: tag.span("This import stopped partway and needs to be finished.", data: { import_stopped: true })) %>
   <% else %>
     <% if @import.failed? %>
       <%= ui_alert(type: :error, message: tag.span(@import.error_message, data: { import_error: true })) %>
