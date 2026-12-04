@@ -28,4 +28,12 @@ class Ixport::SourcedImportTest < ActiveSupport::TestCase
 
     assert_includes error.message, "census"
   end
+
+  test "a host ends a sourced import as finished" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+
+    import.finish!
+
+    assert import.reload.finished?
+  end
 end
