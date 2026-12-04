@@ -27,6 +27,8 @@ module Ixport
     end
 
     def record_created(record)
+      raise ImportEnded, "This import has ended, so no more records can be recorded against it." if ended?
+
       created_records.create_or_find_by!(record: record)
     end
 
@@ -44,6 +46,10 @@ module Ixport
 
     def finished?
       status == "finished"
+    end
+
+    def ended?
+      finished? || failed?
     end
 
     def running?

@@ -29,4 +29,10 @@ class Ixport::CreatedRecordsTest < ActiveSupport::TestCase
 
     assert_equal 1, @import.created_records.count
   end
+
+  test "recording a record against an ended import raises an error" do
+    @import.finish!
+
+    assert_raises(Ixport::ImportEnded) { @import.record_created(Product.create!(sku: "A1", price_cents: 100)) }
+  end
 end
