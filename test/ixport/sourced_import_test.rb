@@ -36,4 +36,12 @@ class Ixport::SourcedImportTest < ActiveSupport::TestCase
 
     assert import.reload.finished?
   end
+
+  test "a host ends a sourced import as failed with a reason" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+
+    import.fail!("GitHub refused the token")
+
+    assert_equal [ "failed", "GitHub refused the token" ], [ import.reload.status, import.error_message ]
+  end
 end
