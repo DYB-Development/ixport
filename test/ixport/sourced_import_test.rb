@@ -66,4 +66,11 @@ class Ixport::SourcedImportTest < ActiveSupport::TestCase
 
     assert_raises(Ixport::ImportEnded) { import.stop!("GitHub's rate limit was reached") }
   end
+
+  test "a stopped import is not stalled however long it waits" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    travel_to(30.days.ago) { import.stop!("GitHub's rate limit was reached") }
+
+    assert_not import.reload.stalled?
+  end
 end
