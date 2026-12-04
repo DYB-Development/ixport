@@ -44,4 +44,11 @@ class Ixport::SourcedImportTest < ActiveSupport::TestCase
 
     assert_equal [ "failed", "GitHub refused the token" ], [ import.reload.status, import.error_message ]
   end
+
+  test "ending an import that has already ended raises an error" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    import.finish!
+
+    assert_raises(Ixport::ImportEnded) { import.fail!("GitHub refused the token") }
+  end
 end

@@ -27,17 +27,16 @@ module Ixport
     end
 
     def record_created(record)
-      raise ImportEnded, "This import has ended, so no more records can be recorded against it." if ended?
-
+      refuse_if_ended("no more records can be recorded against it")
       created_records.create_or_find_by!(record: record)
     end
 
     def finish!
-      update!(status: "finished", ended_at: Time.current)
+      end_as(status: "finished")
     end
 
     def fail!(reason)
-      update!(status: "failed", error_message: reason, ended_at: Time.current)
+      end_as(status: "failed", error_message: reason)
     end
 
     def created_records_by_kind
@@ -109,6 +108,15 @@ module Ixport
     end
 
     private
+
+    def end_as(**outcome)
+      refuse_if_ended("it cannot be ended again")
+      update!(**outcome, ended_at: Time.current)
+    end
+
+    def refuse_if_ended(consequence)
+      raise ImportEnded, "This import has ended, so #{consequence}." if ended?
+    end
 
     def walk_and_save(reporter, report_failure)
       counts = { add: 0, update: 0 }
