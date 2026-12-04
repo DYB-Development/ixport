@@ -249,6 +249,29 @@ Each listed record shows the kind's label and the record's name, linked to its p
 
 Run `bin/rails generate ixport:update` on an app that installed an earlier ixport, for the migration that adds the records an import created.
 
+## Ending a sourced import
+
+A host ends a sourced import once its work is done, as finished or as failed with a reason:
+
+```ruby
+import.finish!
+import.fail!("GitHub refused the token")
+```
+
+The import's result page then shows Finished or Failed and when it ended, and a failed import's page shows the reason. Recording a record against an ended import, or ending it again, raises `Ixport::ImportEnded`. A new run opens a new import.
+
+When the work stops partway and can be carried on later, such as at another service's rate limit, the host marks the import stopped with a reason instead:
+
+```ruby
+import.stop!("GitHub's rate limit was reached")
+```
+
+A stopped import is not ended. Its result page and its entry on the imports page show it as stopped and needing to be finished, with the reason and when it stopped, and it never shows as stalled. Recording a record against it shows it as running again, and the host can stop it again or end it as finished or failed. Stopping an ended import raises `Ixport::ImportEnded`.
+
+A running sourced import shows as stalled once nothing has been recorded against it for an hour.
+
+Run `bin/rails generate ixport:update` on an app that installed an earlier ixport, for the migration that adds when an import ended or stopped and why it stopped.
+
 ## Claude Code agents
 
 ixport ships its own Claude Code agents through [the_local](https://github.com/DYB-Development/the_local). An app that lists ixport in its Gemfile and runs `bundle exec the_local install` gets them in `.claude/agents/`.

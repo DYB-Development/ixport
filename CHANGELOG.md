@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- A host ends a sourced import as finished with `import.finish!`, or as failed with a reason with `import.fail!`.
+- An ended import's result page shows when it ended, and a failed one shows its reason.
+- Recording a record against an ended import, or ending or stopping an import that has already ended, raises `Ixport::ImportEnded`.
+- A host marks a sourced import as stopped partway with a reason with `import.stop!`, and can record more records against it and end it later.
+- A stopped import's result page and its entry on the imports page show it as stopped and needing to be finished, with the reason and when it stopped.
+- A stopped import never shows as stalled, and recording a record against it shows it as running again.
+- Run `bin/rails generate ixport:update` for the migration that adds when an import ended or stopped and why it stopped.
+
+### Changed
+- A sourced import shows as stalled only when nothing has been recorded against it for an hour.
+
 ## [0.6.0] - 2026-12-02
 
 ### Added
