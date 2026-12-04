@@ -31,11 +31,11 @@ module Ixport
     end
 
     def finish!
-      update!(status: "finished")
+      update!(status: "finished", ended_at: Time.current)
     end
 
     def fail!(reason)
-      update!(status: "failed", error_message: reason)
+      update!(status: "failed", error_message: reason, ended_at: Time.current)
     end
 
     def created_records_by_kind

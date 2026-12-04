@@ -1,0 +1,5 @@
+class AddEndingToIxportImports < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    add_column :ixport_imports, :ended_at, :datetime
+  end
+end

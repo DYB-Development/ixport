@@ -84,4 +84,13 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "an ended sourced import's page shows when it ended" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    travel_to(Time.zone.local(2026, 3, 4, 9, 30)) { import.finish! }
+
+    get "/data_imports/imports/#{import.id}"
+
+    assert_equal "Mar 4, 2026 9:30 AM", css_select("[data-ended-at]").text.strip
+  end
 end
