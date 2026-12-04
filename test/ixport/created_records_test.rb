@@ -43,4 +43,10 @@ class Ixport::CreatedRecordsTest < ActiveSupport::TestCase
 
     assert_not @import.reload.stalled?
   end
+
+  test "a sourced import with nothing recorded against it for an hour is stalled" do
+    travel_to(2.hours.ago) { @import.record_created(Product.create!(sku: "A1", price_cents: 100)) }
+
+    assert @import.reload.stalled?
+  end
 end
