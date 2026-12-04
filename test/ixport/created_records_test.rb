@@ -58,4 +58,12 @@ class Ixport::CreatedRecordsTest < ActiveSupport::TestCase
 
     assert_equal [ 1, "finished" ], [ @import.created_records.count, @import.reload.status ]
   end
+
+  test "recording a record against a stopped import shows it as running again" do
+    @import.stop!("GitHub's rate limit was reached")
+
+    @import.record_created(Product.create!(sku: "A1", price_cents: 100))
+
+    assert @import.reload.running?
+  end
 end

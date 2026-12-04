@@ -28,7 +28,7 @@ module Ixport
 
     def record_created(record)
       refuse_if_ended("no more records can be recorded against it")
-      created_records.create_or_find_by!(record: record).tap { touch }
+      created_records.create_or_find_by!(record: record).tap { mark_recorded }
     end
 
     def finish!
@@ -117,6 +117,10 @@ module Ixport
     end
 
     private
+
+    def mark_recorded
+      stopped? ? update!(status: "running") : touch
+    end
 
     def end_as(**outcome)
       refuse_if_ended("it cannot be ended again")
