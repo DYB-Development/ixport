@@ -9,5 +9,9 @@ module Ixport
       else import_mapping_path(import)
       end
     end
+
+    def import_time(time)
+      time.strftime("%b %-d, %Y %-l:%M %p")
+    end
   end
 end

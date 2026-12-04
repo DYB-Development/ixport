@@ -21,7 +21,7 @@
     <%= ui_alert(type: :warning, message: tag.span("This import stopped partway and needs to be finished.", data: { import_stopped: true })) %>
     <%= ui_value_list(rows: [
           { label: "Reason", value: tag.span(@import.stop_reason, data: { stop_reason: true }) },
-          { label: "Stopped", value: tag.span(@import.stopped_at.strftime("%b %-d, %Y %-l:%M %p"), data: { stopped_at: true }) }
+          { label: "Stopped", value: tag.span(import_time(@import.stopped_at), data: { stopped_at: true }) }
         ]) %>
   <% else %>
     <% if @import.failed? %>
@@ -30,7 +30,7 @@
     <% end %>
     <%= ui_badge(label: tag.span(@import.status.humanize, data: { import_status: true }), variant: @import.failed? ? :danger : :success) %>
     <% if @import.ended_at %>
-      <%= ui_value_list(rows: [ { label: "Ended", value: tag.span(@import.ended_at.strftime("%b %-d, %Y %-l:%M %p"), data: { ended_at: true }) } ]) %>
+      <%= ui_value_list(rows: [ { label: "Ended", value: tag.span(import_time(@import.ended_at), data: { ended_at: true }) } ]) %>
     <% end %>
     <%= ui_grid(cols: { default: 1, sm: @import.source ? 2 : 3 }) do %>
       <%= ui_stat_card(label: "Added", value: tag.span(@import.added_count, data: { result_count: "added" })) %>
