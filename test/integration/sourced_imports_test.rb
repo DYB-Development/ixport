@@ -111,4 +111,13 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     assert_equal "This import stopped partway and needs to be finished.", css_select("[data-import-stopped]").text.strip
   end
+
+  test "a stopped sourced import's page shows why and when it stopped" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    travel_to(Time.zone.local(2026, 3, 4, 9, 30)) { import.stop!("GitHub's rate limit was reached") }
+
+    get "/data_imports/imports/#{import.id}"
+
+    assert_equal [ "GitHub's rate limit was reached", "Mar 4, 2026 9:30 AM" ], [ css_select("[data-stop-reason]").text.strip, css_select("[data-stopped-at]").text.strip ]
+  end
 end

@@ -41,7 +41,7 @@ module Ixport
 
     def stop!(reason)
       refuse_if_ended("it cannot be stopped")
-      update!(status: "stopped", stop_reason: reason)
+      update!(status: "stopped", stop_reason: reason, stopped_at: Time.current)
     end
 
     def created_records_by_kind

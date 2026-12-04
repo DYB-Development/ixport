@@ -19,6 +19,10 @@
     <%= ui_alert(type: :info, message: tag.span("This import is running.", data: { import_running: true })) %>
   <% elsif @import.stopped? %>
     <%= ui_alert(type: :warning, message: tag.span("This import stopped partway and needs to be finished.", data: { import_stopped: true })) %>
+    <%= ui_value_list(rows: [
+          { label: "Reason", value: tag.span(@import.stop_reason, data: { stop_reason: true }) },
+          { label: "Stopped", value: tag.span(@import.stopped_at.strftime("%b %-d, %Y %-l:%M %p"), data: { stopped_at: true }) }
+        ]) %>
   <% else %>
     <% if @import.failed? %>
       <%= ui_alert(type: :error, message: tag.span(@import.error_message, data: { import_error: true })) %>
