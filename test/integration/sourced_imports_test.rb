@@ -93,4 +93,13 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     assert_equal "Mar 4, 2026 9:30 AM", css_select("[data-ended-at]").text.strip
   end
+
+  test "a sourced import ended as failed shows as failed with its reason" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    import.fail!("GitHub refused the token")
+
+    get "/data_imports/imports/#{import.id}"
+
+    assert_equal [ "Failed", "GitHub refused the token" ], [ css_select("[data-import-status]").text.strip, css_select("[data-import-error]").text.strip ]
+  end
 end
