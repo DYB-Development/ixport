@@ -51,4 +51,12 @@ class Ixport::SourcedImportTest < ActiveSupport::TestCase
 
     assert_raises(Ixport::ImportEnded) { import.fail!("GitHub refused the token") }
   end
+
+  test "a host marks a sourced import as stopped partway with a reason" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+
+    import.stop!("GitHub's rate limit was reached")
+
+    assert_equal [ "stopped", "GitHub's rate limit was reached" ], [ import.reload.status, import.stop_reason ]
+  end
 end

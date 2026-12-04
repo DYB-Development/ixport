@@ -39,6 +39,10 @@ module Ixport
       end_as(status: "failed", error_message: reason)
     end
 
+    def stop!(reason)
+      update!(status: "stopped", stop_reason: reason)
+    end
+
     def created_records_by_kind
       created_records.includes(:record).group_by(&:record_type).sort_by(&:first)
     end
