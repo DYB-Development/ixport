@@ -30,6 +30,10 @@ module Ixport
       created_records.create_or_find_by!(record: record)
     end
 
+    def finish!
+      update!(status: "finished")
+    end
+
     def created_records_by_kind
       created_records.includes(:record).group_by(&:record_type).sort_by(&:first)
     end
