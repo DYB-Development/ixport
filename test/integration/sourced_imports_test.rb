@@ -128,4 +128,16 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     assert_equal "Needs to be finished", css_select("[data-past-import] [data-needs-finishing]").text.strip
   end
+
+  test "a stopped sourced import's entry in the list shows it as stopped, with why and when it stopped" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    travel_to(Time.zone.local(2026, 3, 4, 9, 30)) { import.stop!("GitHub's rate limit was reached") }
+
+    get "/data_imports"
+
+    entry = css_select("[data-past-import]").first
+    fields = %w[status stop-reason stopped-at].to_h { |field| [ field, entry.at_css("[data-#{field}]")&.text&.strip ] }
+
+    assert_equal({ "status" => "Stopped", "stop-reason" => "GitHub's rate limit was reached", "stopped-at" => "Mar 4, 2026 9:30 AM" }, fields)
+  end
 end

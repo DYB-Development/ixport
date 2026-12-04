@@ -19,6 +19,8 @@
           <span data-made-on><%= import.created_at.strftime("%b %-d, %Y") %></span>
           <% if import.stopped? %>
             <%= ui_badge(label: tag.span("Needs to be finished", data: { needs_finishing: true }), variant: :warning) %>
+            <span data-stop-reason><%= import.stop_reason %></span>
+            <span>Stopped <span data-stopped-at><%= import_time(import.stopped_at) %></span></span>
           <% end %>
           <% if import.finished? %>
             <span>Added <span data-added><%= import.added_count %></span></span>
