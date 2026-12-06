@@ -23,7 +23,16 @@ class PastImportsTest < ActionDispatch::IntegrationTest
 
     get "/data_imports"
 
-    assert_equal [ "march.csv", "january.csv" ], css_select("[data-past-import] [data-file-name]").map { |name| name.text.strip }
+    assert_equal [ "march.csv", "january.csv" ], css_select("table [data-file-name]").map { |name| name.text.strip }
+  end
+
+  test "the imports list shows past imports as a table with one row per import" do
+    import_named("january.csv")
+    import_named("march.csv")
+
+    get "/data_imports"
+
+    assert_equal 2, entries.size
   end
 
   test "an entry shows the title, file name, status, when it was made, and its counts once it has run" do
@@ -49,7 +58,7 @@ class PastImportsTest < ActionDispatch::IntegrationTest
 
     get "/data_imports"
 
-    assert_equal [ "current.csv" ], css_select("[data-past-import] [data-file-name]").map { |name| name.text.strip }
+    assert_equal [ "current.csv" ], css_select("table [data-file-name]").map { |name| name.text.strip }
   end
 
   test "a past import's page returns not found once its key is no longer registered" do
@@ -77,7 +86,7 @@ class PastImportsTest < ActionDispatch::IntegrationTest
     get "/data_imports"
 
     assert_equal [ "/data_imports/imports/#{finished.id}", "/data_imports/imports/#{mapped.id}/preview", "/data_imports/imports/#{uploaded.id}/mapping" ],
-                 css_select("[data-past-import] a[data-step-link]").map { |link| link["href"] }
+                 entries.map { |entry| entry.at_css("a")["href"] }
   end
 
   test "imports made by other people, or in another account, are not listed" do
@@ -87,14 +96,18 @@ class PastImportsTest < ActionDispatch::IntegrationTest
 
     get "/data_imports"
 
-    assert_equal [ "mine.csv" ], css_select("[data-past-import] [data-file-name]").map { |name| name.text.strip }
+    assert_equal [ "mine.csv" ], css_select("table [data-file-name]").map { |name| name.text.strip }
   end
 
   private
 
+  def entries
+    css_select("table tbody tr:not([hidden])")
+  end
+
   def entry_fields
     fields = %w[import-title file-name status made-on added updated refused]
-    entry = css_select("[data-past-import]").first
+    entry = entries.first
     fields.filter_map { |field| [ field, entry.at_css("[data-#{field}]").text.strip ] if entry.at_css("[data-#{field}]") }.to_h
   end
 
