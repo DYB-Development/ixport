@@ -28,6 +28,14 @@ class CreatedRecordsPageTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "Account", "1" ], [ "Item", "2" ] ], table_rows
   end
 
+  test "each record type in the result page's summary links to the page of the import's records of that type" do
+    @import.record_created(Product.create!(sku: "A1", price_cents: 100))
+
+    get "/data_imports/imports/#{@import.id}"
+
+    assert_equal [ "/data_imports/imports/#{@import.id}/records/Product" ], css_select("table tbody tr a").map { |link| link["href"] }
+  end
+
   test "a record type's page lists the import's records of that type as a table, each by its registered name linked to the host's page" do
     Ixport.register_kind(Product, label: "Item", name: ->(product) { "SKU #{product.sku}" }, path: ->(product) { "/products/#{product.id}" })
     product = Product.create!(sku: "A1", price_cents: 100)
