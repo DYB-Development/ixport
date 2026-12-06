@@ -48,10 +48,6 @@ module Ixport
       created_records.group(:record_type).order(:record_type).count
     end
 
-    def created_records_by_kind
-      created_records.includes(:record).group_by(&:record_type).sort_by(&:first)
-    end
-
     def finished?
       status == "finished"
     end

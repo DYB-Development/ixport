@@ -11,10 +11,6 @@ module Ixport
       Ixport.kind_for(record_type)&.label || record_type
     end
 
-    def kind_label
-      self.class.kind_label_for(record_type)
-    end
-
     def name
       return "#{record_type} #{record_id} (deleted)" unless record
       return "#{record_type} #{record_id}" unless kind
