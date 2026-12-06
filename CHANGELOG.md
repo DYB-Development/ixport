@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-06
+
+### Added
+- An import's result page links each record type to a page listing that import's records of that type as a table.
+
+### Changed
+- The imports page shows past imports as a table with columns for source, file, status, date and added, updated and refused counts.
+- A sourced import's added count on the imports page is the number of records recorded against it.
+- An import's result page shows a summary table of how many records of each type it created, in place of the full list.
+
+### Removed
+- `Import#created_records_by_kind` and `CreatedRecord#kind_label`, replaced by `Import#created_counts_by_type` and `CreatedRecord.kind_label_for`.
+
 ## [0.7.0] - 2026-12-04
 
 ### Added
