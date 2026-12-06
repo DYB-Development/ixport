@@ -44,6 +44,7 @@ develop:
   - GET /imports/:import_id/preview
   - POST /imports/:import_id/run
   - GET /imports/:id
+  - GET /imports/:import_id/records/:id
   - Ixport.register_export
   - Ixport::Exporter
   - column
@@ -83,6 +84,8 @@ sources:
   - app/models/ixport/import_refusal.rb
   - app/controllers/ixport/runs_controller.rb
   - app/views/ixport/imports/show.html.erb
+  - app/controllers/ixport/created_records_controller.rb
+  - app/views/ixport/created_records/show.html.erb
   - lib/generators/ixport/install/templates/create_ixport_import_refusals.rb.erb
   - lib/ixport/exporter.rb
   - app/models/ixport/csv_writer.rb
