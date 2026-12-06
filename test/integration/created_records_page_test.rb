@@ -18,35 +18,51 @@ class CreatedRecordsPageTest < ActionDispatch::IntegrationTest
     Ixport.reset_registrations!
   end
 
-  test "an import's result page lists the records recorded against it grouped by kind with a count for each kind" do
+  test "an import's result page shows a summary table with one row per record type and how many of that type it created" do
+    Ixport.register_kind(Product, label: "Item", name: ->(product) { "SKU #{product.sku}" }, path: ->(product) { "/products/#{product.id}" })
     2.times { |n| @import.record_created(Product.create!(sku: "A#{n}", price_cents: 100)) }
     @import.record_created(Account.create!(name: "South"))
 
     get "/data_imports/imports/#{@import.id}"
 
-    groups = css_select("[data-created-kind]").map { |group| [ group["data-created-kind"], group.at_css("[data-created-count]").text.strip, group.css("[data-created-record]").size ] }
-    assert_equal [ [ "Account", "1", 1 ], [ "Product", "2", 2 ] ], groups
+    assert_equal [ [ "Account", "1" ], [ "Item", "2" ] ], table_rows
   end
 
-  test "each listed record shows its kind's label and the name the host registered, linked to the page the host gave" do
-    Ixport.register_kind(Product, label: "Item", name: ->(product) { "SKU #{product.sku}" }, path: ->(product) { "/products/#{product.id}" })
-    product = Product.create!(sku: "A1", price_cents: 100)
-    @import.record_created(product)
+  test "each record type in the result page's summary links to the page of the import's records of that type" do
+    @import.record_created(Product.create!(sku: "A1", price_cents: 100))
 
     get "/data_imports/imports/#{@import.id}"
 
-    group = css_select("[data-created-kind]").first
-    link = group.at_css("[data-created-record] a")
-    assert_equal [ "Item", "SKU A1", "/products/#{product.id}" ], [ group.at_css("[data-created-label]").text.strip, link.text.strip, link["href"] ]
+    assert_equal [ "/data_imports/imports/#{@import.id}/records/Product" ], css_select("table tbody tr a").map { |link| link["href"] }
+  end
+
+  test "a record type's page lists the import's records of that type as a table, each by its registered name linked to the host's page" do
+    Ixport.register_kind(Product, label: "Item", name: ->(product) { "SKU #{product.sku}" }, path: ->(product) { "/products/#{product.id}" })
+    product = Product.create!(sku: "A1", price_cents: 100)
+    @import.record_created(product)
+    @import.record_created(Account.create!(name: "South"))
+
+    get "/data_imports/imports/#{@import.id}/records/Product"
+
+    assert_equal [ [ "SKU A1", "/products/#{product.id}" ] ], css_select("table tbody tr").map { |row| [ row.text.strip, row.at_css("a")&.[]("href") ] }
+  end
+
+  test "an import's result page does not list the records it created" do
+    account = Account.create!(name: "South")
+    @import.record_created(account)
+
+    get "/data_imports/imports/#{@import.id}"
+
+    assert_not_includes response.body, "Account #{account.id}"
   end
 
   test "a record of a class the host registered nothing for is listed by its class name and id, unlinked" do
     account = Account.create!(name: "South")
     @import.record_created(account)
 
-    get "/data_imports/imports/#{@import.id}"
+    get "/data_imports/imports/#{@import.id}/records/Account"
 
-    record = css_select("[data-created-record]").first
+    record = css_select("table tbody tr").first
     assert_equal [ "Account #{account.id}", nil ], [ record.text.strip, record.at_css("a") ]
   end
 
@@ -56,9 +72,15 @@ class CreatedRecordsPageTest < ActionDispatch::IntegrationTest
     @import.record_created(product)
     product.destroy!
 
-    get "/data_imports/imports/#{@import.id}"
+    get "/data_imports/imports/#{@import.id}/records/Product"
 
-    record = css_select("[data-created-record]").first
+    record = css_select("table tbody tr").first
     assert_equal [ 200, "Product #{product.id} (deleted)", nil ], [ response.status, record.text.strip, record.at_css("a") ]
+  end
+
+  private
+
+  def table_rows
+    css_select("table tbody tr").map { |row| row.css("td").map { |cell| cell.text.strip } }
   end
 end

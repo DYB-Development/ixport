@@ -128,7 +128,7 @@ An import belongs to the person and account that uploaded it, and anyone else ge
 
 An import whose run raises an error stops there and is marked failed. Its page shows the error's message and how many rows were added and updated before it stopped, and those rows stay saved. The error is reported through `Rails.error`. Through wallflower, the task fails with the same message and still links to the import's page.
 
-The engine's root page also lists the person's imports in the current account, newest first. Each shows its title, file name, status and date, and its added, updated and refused counts once it has run. Each opens the page for the step the import has reached: its mapping, its preview, or its result.
+The engine's root page also shows the person's imports in the current account as a table, newest first, one row per import. Each row shows its source, file name, status and date, and its added, updated and refused counts once it has run. A sourced import's row shows how many records have been recorded against it as added. Each row's source opens the page for the step the import has reached: its mapping, its preview, or its result. On a phone the table reads as a list.
 
 ## Running imports in the background
 
@@ -235,7 +235,7 @@ A host records each record it created against an open import:
 import.record_created(plan)
 ```
 
-Recording the same record against the same import twice keeps it once. The import's result page lists every record recorded against it, grouped by kind, with a count for each kind.
+Recording the same record against the same import twice keeps it once. The import's result page shows a table with one row per kind and how many records of that kind were recorded against it. Each kind opens a page listing the import's records of that kind as a table.
 
 Register a kind for each record class to say how its records are shown:
 
@@ -245,7 +245,7 @@ Ixport.register_kind Plan, label: "Plan",
   path: ->(plan) { Rails.application.routes.url_helpers.plan_path(plan) }
 ```
 
-Each listed record shows the kind's label and the record's name, linked to its page. A record of a class with no kind registered is listed by its class name and id, unlinked. A record deleted since it was recorded is listed by its class name and id, marked deleted.
+The result page names each kind by its label, and a kind's page shows each record's name, linked to its page. A record of a class with no kind registered is listed by its class name and id, unlinked. A record deleted since it was recorded is listed by its class name and id, marked deleted.
 
 Run `bin/rails generate ixport:update` on an app that installed an earlier ixport, for the migration that adds the records an import created.
 

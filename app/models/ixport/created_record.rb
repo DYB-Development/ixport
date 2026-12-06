@@ -7,8 +7,8 @@ module Ixport
     belongs_to :import
     belongs_to :record, polymorphic: true, optional: true
 
-    def kind_label
-      kind ? kind.label : record_type
+    def self.kind_label_for(record_type)
+      Ixport.kind_for(record_type)&.label || record_type
     end
 
     def name

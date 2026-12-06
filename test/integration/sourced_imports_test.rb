@@ -24,7 +24,7 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     get "/data_imports"
 
-    assert_equal [ "GitHub move", "Products" ], css_select("[data-past-import] [data-import-title]").map { |title| title.text.strip }
+    assert_equal [ "GitHub move", "Products" ], css_select("table [data-import-title]").map { |title| title.text.strip }
   end
 
   test "a sourced import's entry shows the source's title, its status and when it started, and no file name" do
@@ -32,10 +32,19 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     get "/data_imports"
 
-    entry = css_select("[data-past-import]").first
+    entry = css_select("table").first
     fields = %w[import-title file-name status made-on].filter_map { |field| [ field, entry.at_css("[data-#{field}]").text.strip ] if entry.at_css("[data-#{field}]") }.to_h
 
     assert_equal({ "import-title" => "GitHub move", "status" => "Running", "made-on" => "Mar 4, 2026" }, fields)
+  end
+
+  test "a sourced import's entry shows the number of records recorded against it as added while it runs" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    2.times { |n| import.record_created(Product.create!(sku: "A#{n}", price_cents: 100)) }
+
+    get "/data_imports"
+
+    assert_equal "2", css_select("table [data-added]").text.strip
   end
 
   test "a sourced import's entry opens its result page" do
@@ -43,7 +52,7 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     get "/data_imports"
 
-    assert_equal [ "/data_imports/imports/#{import.id}" ], css_select("[data-past-import] a[data-step-link]").map { |link| link["href"] }
+    assert_equal [ "/data_imports/imports/#{import.id}" ], css_select("table tbody tr:not([hidden]) a").map { |link| link["href"] }
   end
 
   test "a finished sourced import's result page shows its counts and no rows-in-file count" do
@@ -73,7 +82,7 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     get "/data_imports"
 
-    assert_empty css_select("[data-past-import]")
+    assert_empty css_select("table tbody tr")
   end
 
   test "a person whom a source's rule refuses is answered not found on its import's page" do
@@ -126,7 +135,7 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     get "/data_imports"
 
-    assert_equal "Needs to be finished", css_select("[data-past-import] [data-needs-finishing]").text.strip
+    assert_equal "Needs to be finished", css_select("table [data-needs-finishing]").text.strip
   end
 
   test "a stopped sourced import's entry in the list shows it as stopped, with why and when it stopped" do
@@ -135,7 +144,7 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
 
     get "/data_imports"
 
-    entry = css_select("[data-past-import]").first
+    entry = css_select("table").first
     fields = %w[status stop-reason stopped-at].to_h { |field| [ field, entry.at_css("[data-#{field}]")&.text&.strip ] }
 
     assert_equal({ "status" => "Stopped", "stop-reason" => "GitHub's rate limit was reached", "stopped-at" => "Mar 4, 2026 9:30 AM" }, fields)

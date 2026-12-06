@@ -12,6 +12,7 @@ module Ixport
       @imports = Import.where(person: ixport_person, account: ixport_account)
                        .merge(Import.where(key: @registrations.map { |registration| registration.key.to_s }).or(Import.where(source: sources.map { |source| source.key.to_s })))
                        .order(created_at: :desc).with_attached_file.includes(:refusals)
+      @created_counts = CreatedRecord.where(import: @imports).group(:import_id).count
     end
 
     def new

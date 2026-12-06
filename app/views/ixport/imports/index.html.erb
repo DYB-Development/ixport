@@ -9,25 +9,19 @@
   <% end %>
   <% if @imports.any? %>
     <%= ui_section(title: "Your imports") do %>
-      <% @imports.each do |import| %>
-        <div data-past-import>
-          <%= link_to import_step_path(import), data: { step_link: true } do %><span data-import-title><%= import.title %></span><% end %>
-          <% if import.file.attached? %>
-            <span data-file-name><%= import.file.filename.to_s %></span>
+      <%= ui_data_table(items: @imports.map { |import| past_import_row(import, @created_counts.fetch(import.id, 0)) }, phone_list: true, columns: [
+            { source: "Source" }, { file: "File" }, { status: "Status" }, { made: "Made" },
+            { added: "Added" }, { updated: "Updated" }, { refused: "Refused" }
+          ]) do |table| %>
+        <% table.link(:source) { |row| import_step_path(row[:import]) } %>
+        <% table.row_detail do |row| %>
+          <% if row[:import].stopped? %>
+            <%= ui_value_list(rows: [
+                  { label: "Reason", value: tag.span(row[:import].stop_reason, data: { stop_reason: true }) },
+                  { label: "Stopped", value: tag.span(import_time(row[:import].stopped_at), data: { stopped_at: true }) }
+                ]) %>
           <% end %>
-          <span data-status><%= import.status.capitalize %></span>
-          <span data-made-on><%= import.created_at.strftime("%b %-d, %Y") %></span>
-          <% if import.stopped? %>
-            <%= ui_badge(label: tag.span("Needs to be finished", data: { needs_finishing: true }), variant: :warning) %>
-            <span data-stop-reason><%= import.stop_reason %></span>
-            <span>Stopped <span data-stopped-at><%= import_time(import.stopped_at) %></span></span>
-          <% end %>
-          <% if import.finished? %>
-            <span>Added <span data-added><%= import.added_count %></span></span>
-            <span>Updated <span data-updated><%= import.updated_count %></span></span>
-            <span>Refused <span data-refused><%= import.refusals.size %></span></span>
-          <% end %>
-        </div>
+        <% end %>
       <% end %>
     <% end %>
   <% end %>
