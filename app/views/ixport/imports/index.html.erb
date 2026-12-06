@@ -9,7 +9,7 @@
   <% end %>
   <% if @imports.any? %>
     <%= ui_section(title: "Your imports") do %>
-      <%= ui_data_table(items: @imports.map { |import| past_import_row(import) }, phone_list: true, columns: [
+      <%= ui_data_table(items: @imports.map { |import| past_import_row(import, @created_counts.fetch(import.id, 0)) }, phone_list: true, columns: [
             { source: "Source" }, { file: "File" }, { status: "Status" }, { made: "Made" },
             { added: "Added" }, { updated: "Updated" }, { refused: "Refused" }
           ]) do |table| %>

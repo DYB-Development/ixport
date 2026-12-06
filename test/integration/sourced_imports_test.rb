@@ -38,6 +38,15 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
     assert_equal({ "import-title" => "GitHub move", "status" => "Running", "made-on" => "Mar 4, 2026" }, fields)
   end
 
+  test "a sourced import's entry shows the number of records recorded against it as added while it runs" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    2.times { |n| import.record_created(Product.create!(sku: "A#{n}", price_cents: 100)) }
+
+    get "/data_imports"
+
+    assert_equal "2", css_select("table [data-added]").text.strip
+  end
+
   test "a sourced import's entry opens its result page" do
     import = Ixport.open_import(:github_move, person: @person, account: @account)
 
