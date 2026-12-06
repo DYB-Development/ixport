@@ -85,7 +85,7 @@ class AccessRuleTest < ActionDispatch::IntegrationTest
 
     get "/data_imports"
 
-    assert_equal [ "customers.csv" ], css_select("[data-past-import] [data-file-name]").map { |name| name.text.strip }
+    assert_equal [ "customers.csv" ], css_select("table [data-file-name]").map { |name| name.text.strip }
   end
 
   test "a person the rule refuses does not see that export listed and gets not found for its download" do
