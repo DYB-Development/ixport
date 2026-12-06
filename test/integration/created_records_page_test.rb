@@ -18,6 +18,16 @@ class CreatedRecordsPageTest < ActionDispatch::IntegrationTest
     Ixport.reset_registrations!
   end
 
+  test "an import's result page shows a summary table with one row per record type and how many of that type it created" do
+    Ixport.register_kind(Product, label: "Item", name: ->(product) { "SKU #{product.sku}" }, path: ->(product) { "/products/#{product.id}" })
+    2.times { |n| @import.record_created(Product.create!(sku: "A#{n}", price_cents: 100)) }
+    @import.record_created(Account.create!(name: "South"))
+
+    get "/data_imports/imports/#{@import.id}"
+
+    assert_equal [ [ "Account", "1" ], [ "Item", "2" ] ], table_rows
+  end
+
   test "an import's result page lists the records recorded against it grouped by kind with a count for each kind" do
     2.times { |n| @import.record_created(Product.create!(sku: "A#{n}", price_cents: 100)) }
     @import.record_created(Account.create!(name: "South"))
@@ -60,5 +70,11 @@ class CreatedRecordsPageTest < ActionDispatch::IntegrationTest
 
     record = css_select("[data-created-record]").first
     assert_equal [ 200, "Product #{product.id} (deleted)", nil ], [ response.status, record.text.strip, record.at_css("a") ]
+  end
+
+  private
+
+  def table_rows
+    css_select("table tbody tr").map { |row| row.css("td").map { |cell| cell.text.strip } }
   end
 end

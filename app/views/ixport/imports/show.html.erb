@@ -52,7 +52,13 @@
       <% end %>
     <% end %>
   <% end %>
-<% @import.created_records_by_kind.each do |kind, created| %>
+  <% if (created_counts = @import.created_counts_by_type).any? %>
+    <%= ui_section(title: "Created") do %>
+      <%= ui_data_table(items: created_counts.map { |record_type, count| { record_type: record_type, label: Ixport::CreatedRecord.kind_label_for(record_type), records: count } },
+                        columns: [ { label: "Type" }, { records: "Records" } ]) %>
+    <% end %>
+  <% end %>
+  <% @import.created_records_by_kind.each do |kind, created| %>
     <%= tag.div(data: { created_kind: kind }) do %>
       <%= ui_section(title: tag.span(created.first.kind_label, data: { created_label: true })) do |section| %>
         <% section.with_aside { tag.span(created.size, data: { created_count: true }) } %>
