@@ -1,0 +1,7 @@
+<%= ui_show_page(title: @label, back_url: import_path(@import)) %>
+<%= ui_page(max_width: :md) do %>
+  <%= ui_page_header(title: @label) %>
+  <%= ui_data_table(items: @created_records, columns: [ { name: "Name" } ]) do |table| %>
+    <% table.link(:name, &:path) %>
+  <% end %>
+<% end %>

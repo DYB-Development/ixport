@@ -8,5 +8,6 @@ Ixport::Engine.routes.draw do
     resource :mapping, only: %i[show update]
     resource :preview, only: :show
     resource :run, only: :create
+    resources :records, only: :show, controller: "created_records"
   end
 end

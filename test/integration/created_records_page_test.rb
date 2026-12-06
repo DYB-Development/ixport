@@ -28,6 +28,17 @@ class CreatedRecordsPageTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "Account", "1" ], [ "Item", "2" ] ], table_rows
   end
 
+  test "a record type's page lists the import's records of that type as a table, each by its registered name linked to the host's page" do
+    Ixport.register_kind(Product, label: "Item", name: ->(product) { "SKU #{product.sku}" }, path: ->(product) { "/products/#{product.id}" })
+    product = Product.create!(sku: "A1", price_cents: 100)
+    @import.record_created(product)
+    @import.record_created(Account.create!(name: "South"))
+
+    get "/data_imports/imports/#{@import.id}/records/Product"
+
+    assert_equal [ [ "SKU A1", "/products/#{product.id}" ] ], css_select("table tbody tr").map { |row| [ row.text.strip, row.at_css("a")&.[]("href") ] }
+  end
+
   test "an import's result page lists the records recorded against it grouped by kind with a count for each kind" do
     2.times { |n| @import.record_created(Product.create!(sku: "A#{n}", price_cents: 100)) }
     @import.record_created(Account.create!(name: "South"))
