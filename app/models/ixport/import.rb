@@ -45,7 +45,10 @@ module Ixport
     end
 
     def undo!
-      update!(status: "undone", ended_at: Time.current)
+      transaction do
+        created_records.delete_all
+        update!(status: "undone", ended_at: Time.current)
+      end
     end
 
     def created_counts_by_type

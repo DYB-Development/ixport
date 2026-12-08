@@ -112,6 +112,16 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
     assert_equal [ "Failed", "GitHub refused the token" ], [ css_select("[data-import-status]").text.strip, css_select("[data-import-error]").text.strip ]
   end
 
+  test "an undone sourced import's page lists no created records" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    import.record_created(Product.create!(sku: "A1", price_cents: 100))
+    import.undo!
+
+    get "/data_imports/imports/#{import.id}"
+
+    assert_select "h2", text: "Created", count: 0
+  end
+
   test "a stopped sourced import's page says it stopped partway and needs to be finished" do
     import = Ixport.open_import(:github_move, person: @person, account: @account)
     import.stop!("GitHub's rate limit was reached")
