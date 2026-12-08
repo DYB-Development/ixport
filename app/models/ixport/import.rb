@@ -44,6 +44,10 @@ module Ixport
       update!(status: "stopped", stop_reason: reason, stopped_at: Time.current)
     end
 
+    def undo!
+      update!(status: "undone", ended_at: Time.current)
+    end
+
     def created_counts_by_type
       created_records.group(:record_type).order(:record_type).count
     end
@@ -70,6 +74,10 @@ module Ixport
 
     def failed?
       status == "failed"
+    end
+
+    def undone?
+      status == "undone"
     end
 
     def step
