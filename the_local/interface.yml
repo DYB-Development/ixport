@@ -23,6 +23,8 @@ develop:
   - Ixport::Import#finish!
   - Ixport::Import#fail!
   - Ixport::Import#stop!
+  - Ixport::Import#undo!
+  - Ixport::Import#undone?
   - Ixport::ImportEnded
   - Ixport::UnknownSource
   - Ixport::Importer
