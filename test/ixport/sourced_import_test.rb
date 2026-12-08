@@ -82,6 +82,15 @@ class Ixport::SourcedImportTest < ActiveSupport::TestCase
     assert_raises(Ixport::ImportEnded) { import.record_created(Product.create!(sku: "A1", price_cents: 100)) }
   end
 
+  test "finishing, failing or stopping an undone import raises an error" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    import.undo!
+
+    raised = [ -> { import.finish! }, -> { import.fail!("late") }, -> { import.stop!("late") } ].map { |ending| assert_raises(Ixport::ImportEnded) { ending.call }.class }
+
+    assert_equal [ Ixport::ImportEnded ] * 3, raised
+  end
+
   test "a stopped import is not stalled however long it waits" do
     import = Ixport.open_import(:github_move, person: @person, account: @account)
     travel_to(30.days.ago) { import.stop!("GitHub's rate limit was reached") }
