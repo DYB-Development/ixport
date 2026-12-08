@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-08
+
 ### Added
 - `Import#undo!` marks an import undone once the host app has removed what it brought in, clearing its list of created records and ending it, and `Import#undone?` says whether it was.
 - An undone import's page is titled "Import undone", and the imports page shows its status as Undone.
