@@ -6,6 +6,8 @@
                 "Import stopped"
               elsif @import.failed?
                 "Import failed"
+              elsif @import.undone?
+                "Import undone"
               else
                 "Import finished"
               end %>

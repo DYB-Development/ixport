@@ -122,6 +122,15 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Created", count: 0
   end
 
+  test "an undone sourced import's page is titled as undone and shows its status as Undone" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    import.undo!
+
+    get "/data_imports/imports/#{import.id}"
+
+    assert_equal [ "Import undone", "Undone" ], [ css_select("h1").first.text.strip, css_select("[data-import-status]").text.strip ]
+  end
+
   test "a stopped sourced import's page says it stopped partway and needs to be finished" do
     import = Ixport.open_import(:github_move, person: @person, account: @account)
     import.stop!("GitHub's rate limit was reached")
