@@ -75,6 +75,13 @@ class Ixport::SourcedImportTest < ActiveSupport::TestCase
     assert import.reload.undone?
   end
 
+  test "recording a created record against an undone import raises an error" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    import.undo!
+
+    assert_raises(Ixport::ImportEnded) { import.record_created(Product.create!(sku: "A1", price_cents: 100)) }
+  end
+
   test "a stopped import is not stalled however long it waits" do
     import = Ixport.open_import(:github_move, person: @person, account: @account)
     travel_to(30.days.ago) { import.stop!("GitHub's rate limit was reached") }

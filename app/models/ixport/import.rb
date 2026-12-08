@@ -60,7 +60,7 @@ module Ixport
     end
 
     def ended?
-      finished? || failed?
+      finished? || failed? || undone?
     end
 
     def stopped?
