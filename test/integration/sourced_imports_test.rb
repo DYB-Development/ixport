@@ -149,6 +149,14 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
     assert_equal [ "GitHub's rate limit was reached", "Mar 4, 2026 9:30 AM" ], [ css_select("[data-stop-reason]").text.strip, css_select("[data-stopped-at]").text.strip ]
   end
 
+  test "an undone sourced import's entry in the list shows its status as Undone" do
+    Ixport.open_import(:github_move, person: @person, account: @account).undo!
+
+    get "/data_imports"
+
+    assert_equal "Undone", css_select("table [data-status]").text.strip
+  end
+
   test "a stopped sourced import's entry in the list says it needs to be finished" do
     Ixport.open_import(:github_move, person: @person, account: @account).stop!("GitHub's rate limit was reached")
 
