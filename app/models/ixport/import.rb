@@ -44,6 +44,13 @@ module Ixport
       update!(status: "stopped", stop_reason: reason, stopped_at: Time.current)
     end
 
+    def undo!
+      transaction do
+        created_records.delete_all
+        update!(status: "undone", ended_at: Time.current)
+      end
+    end
+
     def created_counts_by_type
       created_records.group(:record_type).order(:record_type).count
     end
@@ -53,7 +60,7 @@ module Ixport
     end
 
     def ended?
-      finished? || failed?
+      finished? || failed? || undone?
     end
 
     def stopped?
@@ -70,6 +77,10 @@ module Ixport
 
     def failed?
       status == "failed"
+    end
+
+    def undone?
+      status == "undone"
     end
 
     def step

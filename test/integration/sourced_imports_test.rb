@@ -112,6 +112,25 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
     assert_equal [ "Failed", "GitHub refused the token" ], [ css_select("[data-import-status]").text.strip, css_select("[data-import-error]").text.strip ]
   end
 
+  test "an undone sourced import's page lists no created records" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    import.record_created(Product.create!(sku: "A1", price_cents: 100))
+    import.undo!
+
+    get "/data_imports/imports/#{import.id}"
+
+    assert_select "h2", text: "Created", count: 0
+  end
+
+  test "an undone sourced import's page is titled as undone and shows its status as Undone" do
+    import = Ixport.open_import(:github_move, person: @person, account: @account)
+    import.undo!
+
+    get "/data_imports/imports/#{import.id}"
+
+    assert_equal [ "Import undone", "Undone" ], [ css_select("h1").first.text.strip, css_select("[data-import-status]").text.strip ]
+  end
+
   test "a stopped sourced import's page says it stopped partway and needs to be finished" do
     import = Ixport.open_import(:github_move, person: @person, account: @account)
     import.stop!("GitHub's rate limit was reached")
@@ -128,6 +147,14 @@ class SourcedImportsTest < ActionDispatch::IntegrationTest
     get "/data_imports/imports/#{import.id}"
 
     assert_equal [ "GitHub's rate limit was reached", "Mar 4, 2026 9:30 AM" ], [ css_select("[data-stop-reason]").text.strip, css_select("[data-stopped-at]").text.strip ]
+  end
+
+  test "an undone sourced import's entry in the list shows its status as Undone" do
+    Ixport.open_import(:github_move, person: @person, account: @account).undo!
+
+    get "/data_imports"
+
+    assert_equal "Undone", css_select("table [data-status]").text.strip
   end
 
   test "a stopped sourced import's entry in the list says it needs to be finished" do
